@@ -10,9 +10,12 @@ import type { WorkspaceTabDescriptor } from "./workspace-tabs-types";
  */
 export function AdaptiveWorkspaceChrome({
   compactHeader,
+  collapsed = false,
   children,
 }: {
   compactHeader: ReactNode | null;
+  /** Hidden but kept mounted, so the tab rail keeps its scroll and menus their state. */
+  collapsed?: boolean;
   children: ReactNode;
 }) {
   const [width, setWidth] = useState<number | null>(null);
@@ -22,7 +25,7 @@ export function AdaptiveWorkspaceChrome({
   }, []);
   return (
     <WorkspaceTabMeasurementScope>
-      <View onLayout={measure}>
+      <View onLayout={measure} style={collapsed ? COLLAPSED_STYLE : undefined}>
         {compactHeader === null
           ? children
           : selectWorkspaceChrome({ width, compact: compactHeader, full: children })}
@@ -30,6 +33,8 @@ export function AdaptiveWorkspaceChrome({
     </WorkspaceTabMeasurementScope>
   );
 }
+
+const COLLAPSED_STYLE = { display: "none" } as const;
 
 /** One pane's tabs, as its compact tab switcher and pane menu need them. */
 export interface WorkspaceCompactHeaderTabs {

@@ -20,9 +20,10 @@ export {
   resolveWorkspaceActionPlacement,
   resolveWorkspaceBarActions,
 } from "./model";
-export { useTabletopSplit } from "./tabletop";
+export { useTabletopFold, useTabletopSplit } from "./tabletop";
 export type {
   DesktopDivisionLayout,
+  TabletopFold,
   TabletopSplit,
   TopBand,
   WindowLayout,

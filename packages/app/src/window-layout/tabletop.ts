@@ -1,7 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useWindowDimensions, type View } from "react-native";
 import { useWindowLayout } from "./context";
-import { resolveTabletopFold, resolveTabletopSplit, type TabletopSplit } from "./model";
+import {
+  resolveTabletopFold,
+  resolveTabletopSplit,
+  type TabletopFold,
+  type TabletopSplit,
+} from "./model";
+
+/** The fold of a device folded like a laptop, in window points, or null in any other posture. */
+export function useTabletopFold(enabled = true): TabletopFold | null {
+  const geometry = useWindowLayout();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  return useMemo(
+    () => (enabled ? resolveTabletopFold({ geometry, windowWidth, windowHeight }) : null),
+    [enabled, geometry, windowWidth, windowHeight],
+  );
+}
 
 /**
  * Where the tabletop fold splits a stationary surface. Attach `ref` and `onLayout` to a view
@@ -12,12 +27,7 @@ export function useTabletopSplit(enabled = true): {
   onLayout: () => void;
   split: TabletopSplit | null;
 } {
-  const geometry = useWindowLayout();
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const fold = useMemo(
-    () => (enabled ? resolveTabletopFold({ geometry, windowWidth, windowHeight }) : null),
-    [enabled, geometry, windowWidth, windowHeight],
-  );
+  const fold = useTabletopFold(enabled);
   const ref = useRef<View>(null);
   const [frame, setFrame] = useState<{ top: number; height: number } | null>(null);
   const onLayout = useCallback(() => {

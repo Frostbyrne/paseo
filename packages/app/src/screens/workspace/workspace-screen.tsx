@@ -2,6 +2,8 @@ import {
   AdaptiveWorkspaceChrome,
   type WorkspaceCompactHeaderTabs,
 } from "./adaptive-workspace-chrome";
+import { TabletopTypingSystemBars } from "./tabletop-typing-system-bars";
+import { useTabletopTyping } from "./use-tabletop-typing";
 import { planTimelineTailFetch } from "@/timeline/timeline-sync-plan";
 import { useHostFeature } from "@/runtime/host-features";
 import {
@@ -874,13 +876,17 @@ function floatsHeaderOverContent(activeTab: WorkspaceTabDescriptor | null): bool
   return supportsStreamTopOverlay && (activeTab?.kind === "agent" || activeTab?.kind === "draft");
 }
 
-/** A fullscreen composer covers the compact header; the column lays out without it. */
+/**
+ * A fullscreen composer covers the compact header, and typing at a tabletop fold hides it; the
+ * column lays out without it.
+ */
 function resolveCompactHeaderLayout(input: {
   header: ReactNode;
   activeTab: WorkspaceTabDescriptor | null;
   composerFullscreen: boolean;
+  tabletopTyping: boolean;
 }): { header: ReactNode; floating: boolean } {
-  if (input.composerFullscreen) return { header: null, floating: false };
+  if (input.composerFullscreen || input.tabletopTyping) return { header: null, floating: false };
   return { header: input.header, floating: floatsHeaderOverContent(input.activeTab) };
 }
 
@@ -3228,15 +3234,18 @@ function WorkspaceScreenContent({
     ownsKeyboardShortcuts: ownsFallbackKeyboardShortcuts,
     createNewTab: createFallbackTab,
   });
+  const tabletopTyping = useTabletopTyping();
   const compactHeaderLayout = resolveCompactHeaderLayout({
     header: compactWorkspaceHeader,
     activeTab: activeTabDescriptor,
     composerFullscreen: useComposerTabFullscreen(workspacePanelKey, activeTabId),
+    tabletopTyping,
   });
 
   // Compact sheets escape to the app overlay host, above both sidebars.
   const workspaceCenterColumn = isMobile ? (
     <View style={styles.centerColumn}>
+      <TabletopTypingSystemBars active={tabletopTyping} />
       <FloatingHeaderLayout
         header={compactHeaderLayout.header}
         floating={compactHeaderLayout.floating}
@@ -3254,8 +3263,12 @@ function WorkspaceScreenContent({
       explorerOpen={isExplorerSidebarShowing}
       focusModeEnabled={desktopFocusModeEnabled}
     >
+      <TabletopTypingSystemBars active={tabletopTyping} />
       {rendersDesktopSplitContent ? null : (
-        <AdaptiveWorkspaceChrome compactHeader={centerColumnCompactHeader}>
+        <AdaptiveWorkspaceChrome
+          compactHeader={centerColumnCompactHeader}
+          collapsed={tabletopTyping}
+        >
           {fullWorkspaceActions}
           {renderWorkspaceScreenHeader()}
 

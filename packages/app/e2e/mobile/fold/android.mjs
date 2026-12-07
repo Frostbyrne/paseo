@@ -192,6 +192,26 @@ try {
       ? ""
       : `the key bar starts at ${keyBar.rect.y}, not just below the fold at ${fold}`;
   });
+  // Typing at the fold hides the workspace chrome so the upper half keeps its rows, and closing
+  // the keyboard brings it back. Tapping the empty deck below the key bar opens the keyboard.
+  await expectNodes("HALF_OPENED-tabletop-chrome", (nodes) =>
+    has(nodes, "workspace-tabs-scroll") ? "" : "the tab rail is missing before typing",
+  );
+  const { viewport } = await snapshotNodes();
+  adb(
+    "shell",
+    "input",
+    "tap",
+    String(Math.round(viewport.width / 2)),
+    String(Math.round(viewport.height * 0.85)),
+  );
+  await expectNodes("HALF_OPENED-tabletop-typing", (nodes) =>
+    has(nodes, "workspace-tabs-scroll") ? "the tab rail still shows while typing" : "",
+  );
+  hideKeyboard();
+  await expectNodes("HALF_OPENED-tabletop-after-typing", (nodes) =>
+    has(nodes, "workspace-tabs-scroll") ? "" : "the tab rail did not come back",
+  );
   assert.equal(pid(), initialPid, "Half-opened postures must preserve the app process");
 } finally {
   adb("shell", "cmd", "device_state", "state", initialState);

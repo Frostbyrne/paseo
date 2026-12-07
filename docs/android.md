@@ -213,7 +213,8 @@ iPhone Duo with one model. A fold divides the window only while it separates con
 A flexible display reports its crease as a zero-width line. The probe widens it to a 24-point
 division so no text or control lands on the crease. In tabletop, a keyboard taller than the space
 under the composer or key bar would push it onto the crease, so it moves above the fold until that
-keyboard closes.
+keyboard closes. While the keyboard is open in tabletop, the workspace hides its header, tab rail and
+the status bar, so the upper half holds only content.
 
 Try postures on a foldable AVD such as `pixel_9_pro_fold`: `adb emu sensor set hinge-angle0 90`
 half-opens it, `180` opens it and `0` closes it. Lock the rotation to landscape for tabletop:

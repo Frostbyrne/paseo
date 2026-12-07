@@ -45,7 +45,8 @@ ANDROID_SERIAL=emulator-5574 node packages/app/e2e/mobile/fold/android.mjs
 The AVD must expose `CLOSED`, `HALF_OPENED` and `OPENED` device states. The test backgrounds the
 app, changes posture, resumes immediately, and asserts compact/wide workspace controls without
 restarting the process. It then half-opens the device for the book layout (sidebar docked on the
-leading page) and rotates it for tabletop (terminal key bar resting just below the fold). It writes
+leading page) and rotates it for tabletop (terminal key bar resting just below the fold, and the tab
+rail hidden while the keyboard is open). It writes
 snapshots and native failure state under `.dev/agent-device-artifacts/android-fold`. Set
 `PASEO_MOBILE_APP_ID=sh.paseo` for a production package. This needs a native rebuild when the
 Unistyles patch changes; a Metro reload cannot update it.
