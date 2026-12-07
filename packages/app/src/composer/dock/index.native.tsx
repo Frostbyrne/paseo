@@ -29,7 +29,7 @@ import {
   type ComposerCapacity,
 } from "./internal/capacity";
 import { SPACING } from "@/styles/theme";
-import { useTabletopSplit } from "@/window-layout";
+import { useTabletopFold, useTabletopSplit } from "@/window-layout";
 
 const ViewportSizing = createContext<SharedValue<ComposerCapacity | undefined> | null>(null);
 
@@ -116,7 +116,10 @@ interface ComposerInputCapProps {
  * or multi-line draft grows the input.
  */
 export function ComposerInputCap({ fullscreen = false, children }: ComposerInputCapProps) {
-  const compact = useIsCompactFormFactor();
+  // At a tabletop fold the keyboard leaves only the upper half, as on a phone: keep the composer
+  // and its tracks to the compact share so the conversation stays readable.
+  const tabletop = useTabletopFold() !== null;
+  const compact = useIsCompactFormFactor() || tabletop;
   const sizing = useContext(ViewportSizing);
   if (!sizing) {
     return (
