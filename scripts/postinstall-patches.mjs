@@ -40,6 +40,10 @@ const patchedPackages = [
   // Breakpoint value unions: distribute ParseNestedObject style-value extraction over unions so
   // `number | Record<"xs" | "md", number>` (scalar on touch, breakpoint object on pointer)
   // resolves cleanly to `number` inside StyleSheet.create.
+  // Family pinning: backport of the core of https://github.com/jpudysz/react-native-unistyles/pull/1266
+  // (3.4.0). The registry holds each linked ShadowNodeFamily until unlink, so a dependency change
+  // racing an unmount (a fold or rotation) no longer commits through a freed family. Remove the
+  // _linkedFamilies hunks and the getFamilyShared link at >= 3.4.0.
   {
     nodeModulesPath: "node_modules/react-native-unistyles",
     patchPrefix: "react-native-unistyles+",
